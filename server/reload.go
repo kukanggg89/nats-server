@@ -253,6 +253,8 @@ func (t *tlsOption) Apply(server *Server) {
 	if tlsRequired {
 		server.info.TLSVerify = (t.newValue.ClientAuth == tls.RequireAndVerifyClientCert)
 		message = "enabled"
+	} else {
+		server.info.TLSVerify = false
 	}
 	server.mu.Unlock()
 	server.Noticef("Reloaded: tls = %s", message)

@@ -548,6 +548,27 @@ func TestConfigReloadDisableTLS(t *testing.T) {
 	nc.Close()
 }
 
+func TestConfigReloadDisableTLSVerify(t *testing.T) {
+	server, _, config := runReloadServerWithConfig(t, "./configs/reload/tls_verify_test.conf")
+	defer server.Shutdown()
+
+	if !server.info.TLSVerify {
+		t.Fatal("Expected TLSVerify to be true")
+	}
+
+	changeCurrentConfigContent(t, config, "./configs/reload/basic.conf")
+	if err := server.Reload(); err != nil {
+		t.Fatalf("Error reloading config: %v", err)
+	}
+
+	if server.info.TLSRequired {
+		t.Fatal("Expected TLSRequired to be false")
+	}
+	if server.info.TLSVerify {
+		t.Fatal("Expected TLSVerify to be false")
+	}
+}
+
 func TestConfigReloadRotateTLSMultiCert(t *testing.T) {
 	server, opts, config := runReloadServerWithConfig(t, "./configs/reload/tls_multi_cert_1.conf")
 	defer server.Shutdown()
